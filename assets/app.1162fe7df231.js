@@ -1,8 +1,50 @@
 // City search filter (locations page)
 (function(){
-  function gaEvent(name, params){
-    if(!window.gtag)return;
-    gtag('event',name,params||{});
+  var measurementId='G-4GMWVQ7MDF';
+  function analyticsAllowed(){
+    return navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=='1'&&!window['ga-disable-'+measurementId]&&!navigator.webdriver&&['www.septicrooter.com','septicrooter.com'].includes(location.hostname)&&typeof window.gtag==='function';
+  }
+  function pageType(){
+    var p=location.pathname;
+    if(p.indexOf('/field-library/')===0)return p==='/field-library/'?'field_library_hub':'field_library_case';
+    if(p.indexOf('/homeowner-guide/')===0)return p==='/homeowner-guide/'?'guide_hub':'homeowner_guide';
+    if(/^\/(?:septic-[^/]+|drain-field-repair)\/$/.test(p))return 'service';
+    if(p==='/'||p==='')return 'home';
+    if(p.indexOf('/locations/')===0)return 'location_hub';
+    if(/-septic-(?:repair|replacement|pumping|pump-alarm|tank-service)\/$/.test(p))return 'location_service';
+    return 'other';
+  }
+  function ctaLocation(node){
+    if(!node)return 'unknown';
+    if(node.dataset&&node.dataset.ctaLocation)return node.dataset.ctaLocation;
+    if(node.closest('.mobile-action-bar'))return 'mobile_sticky';
+    if(node.closest('header,.top-bar'))return 'header';
+    if(node.closest('.inline-call-cta,.inline-cta'))return 'inline';
+    if(node.closest('.footer-cta,footer'))return 'footer';
+    if(node.closest('.hero,.cs-hero,.chero,.fl-hero'))return 'hero';
+    if(node.closest('nav'))return 'navigation';
+    return 'body';
+  }
+  function gaEvent(name,params){
+    if(!analyticsAllowed())return;
+    var values=params||{};
+    values.send_to=measurementId;
+    values.page_type=pageType();
+    gtag('event',name,values);
+  }
+
+  // Mobile action treatment: visible only at small breakpoints, usable without JavaScript analytics.
+  if(!document.querySelector('.mobile-action-bar')){
+    var mobileBar=document.createElement('div');
+    mobileBar.className='mobile-action-bar';
+    mobileBar.setAttribute('role','region');
+    mobileBar.setAttribute('aria-label','Quick service actions');
+    var requestPath=location.pathname==='/'?'#request-service':'/#request-service';
+    mobileBar.innerHTML='<a class="mobile-action-call" data-cta-location="mobile_sticky" href="tel:6787447878"><span aria-hidden="true">☎</span> Call 678-744-7878</a><a class="mobile-action-request" data-cta-location="mobile_sticky" href="'+requestPath+'">Request service</a>';
+    document.body.appendChild(mobileBar);
+    if(window.matchMedia('(max-width: 760px)').matches){
+      gaEvent('mobile_action_bar_view',{event_category:'engagement',experiment_id:'mobile_call_bar_v1'});
+    }
   }
 
   var input=document.getElementById('citysearch');
@@ -21,6 +63,12 @@
   // Web3Forms contact form
   var form=document.getElementById('contactForm');
   if(form){
+    var formStarted=false;
+    form.addEventListener('focusin',function(e){
+      if(formStarted||!e.target.matches('input,select,textarea'))return;
+      formStarted=true;
+      gaEvent('form_start',{event_category:'lead_funnel',form_id:form.id||'contactForm',form_location:'request_service'});
+    });
     form.addEventListener('submit',async function(e){
       e.preventDefault();
       var btn=document.getElementById('submitBtn');
@@ -29,26 +77,41 @@
       var honey=form.querySelector('[name="_honey"]');
       if(honey&&honey.value)return;
       if(btn.disabled)return;
+      var submissionId='sr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+      gaEvent('form_submit_attempt',{event_category:'lead_funnel',form_id:form.id||'contactForm',form_location:'request_service',submission_id:submissionId});
       btn.disabled=true;btn.textContent='Sending…';
       if(ok)ok.style.display='none';if(err)err.style.display='none';
       try{
         var res=await fetch('https://api.web3forms.com/submit',{method:'POST',body:new FormData(form)});
-        var data=await res.json();
-        if(data.success){
+        var data=null;
+        try{data=await res.json();}catch(_json){
+          var invalid=new Error('invalid_response');invalid.code='invalid_response';invalid.status=res.status;throw invalid;
+        }
+        if(res.ok&&data&&data.success){
           gaEvent('generate_lead',{
             event_category:'lead',
-            event_label:'contact_form',
-            form_id:form.id||'contactForm'
+            event_label:'confirmed_contact_form',
+            lead_type:'service_request',
+            form_id:form.id||'contactForm',
+            form_location:'request_service',
+            submission_id:submissionId
           });
           if(window.gtag)gtag('event','conversion',{'send_to':'AW-11519801571/UVN2COOv14McEOPxiPUq'});
           if(ok){ok.style.display='block';ok.scrollIntoView({behavior:'smooth',block:'nearest'});}
           form.reset();btn.textContent="✓ Sent — We'll Be In Touch!";
-        }else{throw new Error('failed');}
-      }catch(_){
+        }else{
+          var rejected=new Error('provider_rejected');rejected.code='provider_rejected';rejected.status=res.status;throw rejected;
+        }
+      }catch(error){
+        var errorType=error&&error.code?error.code:(error&&error.name==='TypeError'?'network_error':'unknown_error');
         gaEvent('form_submit_error',{
-          event_category:'lead',
+          event_category:'lead_funnel',
           event_label:'contact_form',
-          form_id:form.id||'contactForm'
+          form_id:form.id||'contactForm',
+          form_location:'request_service',
+          submission_id:submissionId,
+          error_type:errorType,
+          http_status:error&&error.status?String(error.status):'none'
         });
         if(err)err.style.display='block';
         btn.disabled=false;btn.textContent='Send My Request →';
@@ -63,13 +126,22 @@
     if(href.indexOf('tel:')===0){
       gaEvent('phone_click',{
         event_category:'lead',
-        event_label:'business_phone'
+        event_label:'business_phone',
+        cta_location:ctaLocation(a),
+        cta_variant:a.closest('.mobile-action-bar')?'mobile_call_bar_v1':'standard'
       });
     }else if(href.indexOf('mailto:')===0){
       gaEvent('email_click',{
         event_category:'lead',
-        event_label:'business_email'
+        event_label:'business_email',
+        cta_location:ctaLocation(a)
       });
+    }else if(a.matches('.request-service,.mobile-action-request,[href="/#request-service"],[href="#request-service"]')){
+      gaEvent('request_service_click',{event_category:'lead_funnel',cta_location:ctaLocation(a),destination_path:href});
+    }else if(/^\/(?:septic-(?:tank-service|repair|replacement|inspections|pump-alarm|pumping)|drain-field-repair)\/$/.test(href)){
+      gaEvent('service_cta_click',{event_category:'lead_funnel',cta_location:ctaLocation(a),destination_path:href});
+    }else if(/^\/field-library\/[^/]+\/$/.test(href)){
+      gaEvent('field_library_case_click',{event_category:'content',cta_location:ctaLocation(a),destination_path:href});
     }
   });
 })();
@@ -201,7 +273,8 @@
   if(!a||e.defaultPrevented||typeof window.gtag!=='function')return;
   const path=a.getAttribute('href');
   if(!/^(?:\/[a-z0-9/-]*|)(?:#[a-z-]+)?$/.test(path))return;
-  const name=a.classList.contains('request-service')?'request_service_click':nav.contains(a)?'main_menu_click':'resource_link_click';
+  if(a.classList.contains('request-service'))return;
+  const name=nav.contains(a)?'main_menu_click':'resource_link_click';
   window.gtag('event',name,{send_to:id,page_location:canonical,page_referrer:'',destination_path:path});
  });
 })();
