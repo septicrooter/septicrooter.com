@@ -27,8 +27,20 @@
     channel=from;
     cfg.campaign_source=source;
     if (['organic','referral','organic_social'].includes(medium)) cfg.campaign_medium=medium;
-    if (query.get('utm_campaign')==='field_library') cfg.campaign_name='field_library';
-    if (query.get('utm_content')===route.split('/')[2]) cfg.campaign_content=route.split('/')[2];
+    const campaign=query.get('utm_campaign');
+    const content=query.get('utm_content');
+    const caseCode='CASE-7D4B9E10';
+    const knownCaseCampaign=(campaign==='gbp_field_guide' && source==='google' && medium==='organic') ||
+      (campaign==='field_guide' && ['facebook','instagram'].includes(source) && medium==='organic_social');
+    if (query.getAll('utm_campaign').length===1 && query.getAll('utm_content').length===1 &&
+        query.getAll('utm_source').length===1 && query.getAll('utm_medium').length===1 &&
+        route==='/field-library/scorched-septic-control-panel/' && knownCaseCampaign && content===caseCode) {
+      cfg.campaign_name=campaign;
+      cfg.campaign_content=caseCode;
+    } else if (!knownCaseCampaign) {
+      if (campaign==='field_library') cfg.campaign_name='field_library';
+      if (content===route.split('/')[2]) cfg.campaign_content=route.split('/')[2];
+    }
   }
   cfg.field_channel=channel;
   gtag('config',id,cfg);
