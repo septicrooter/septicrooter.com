@@ -1,0 +1,177 @@
+html {scroll-behavior:auto;scroll-padding-top:100px}
+.records-page {--ink:#0d1b3e;--paper:#f6f5f1;--muted:#495871;--rule:#dadee4;--signal:#c71d2b}
+.jump,.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.jump:focus {z-index:10001;width:auto;height:auto;clip-path:none;top:0;left:0;padding:1em;background:white}
+#records {font-size:18px;color:#263753;line-height:1.58;overflow-wrap:anywhere}
+#records [hidden] {display:none!important}
+#records svg:not(.contour,.sketch svg) {width:20px;height:20px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#records :focus-visible {outline:3px solid #1073bd;outline-offset:4px}
+#records a {color:#164575;font-weight:600;text-underline-offset:3px}
+#records a:hover {color:var(--signal)}
+#records h1,#records h2 {font-family:'Barlow Condensed',Arial,sans-serif;line-height:1.05;letter-spacing:-.015em;font-weight:800;text-wrap:balance;color:var(--ink)}
+#records h2 {font-size:clamp(32px,3.2vw,40px)}
+#records p {margin:15px 0}
+#records strong,#records h3 {color:var(--ink)}
+#records .wrap {width:min(1140px,90%);margin:auto}
+#records .mast {background:linear-gradient(105deg,#0d1b3e 15%,#142f5f);color:white;position:relative;overflow:hidden}
+#records .contour {position:absolute;inset:0;width:100%;height:100%;color:#8db7ec;opacity:.15;mask-image:linear-gradient(100deg,transparent 16%,black 74%);pointer-events:none}
+#records .hero-grid {position:relative;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(385px,1fr);gap:6%;align-items:center;padding:52px 0 56px}
+#records .crumb {display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#fff;font-weight:600;margin-bottom:22px}
+#records .crumb a {color:#d2e1f6;text-decoration:none}
+#records .crumb a:hover {text-decoration:underline}
+#records .crumb a:focus-visible {outline-color:white}
+#records .crumb span {opacity:.55}
+#records h1 {font-size:clamp(46px,4.9vw,67px);color:#fff;line-height:1}
+#records h1+p {font-size:20px;color:#e5edf9;margin:20px 0 0;max-width:505px;line-height:1.45}
+#records .finder {background:white;padding:clamp(22px,2.3vw,34px);color:var(--ink);border-radius:16px;box-shadow:0 15px 42px #03082030}
+#records .finder h2 {font-size:34px;display:flex;gap:9px;align-items:center}
+#records .finder h2 svg {color:var(--signal);width:29px;height:29px;stroke-width:2.25}
+#records .finder p {color:var(--muted);font-size:16px;line-height:1.45;margin:15px 0 0}
+#records .searchbox {display:flex;gap:8px;align-items:center;padding:5px 5px 5px 14px;border-radius:10px;border:1.5px solid #8592a6;margin-top:22px;color:var(--muted)}
+#records .searchbox:focus-within {outline:3px solid #1265a8;outline-offset:2px}
+#records #lookup {flex:1;min-width:0;width:100%;padding:0;height:45px;font:500 17px Barlow,Arial,sans-serif;outline:none;border:none;color:var(--ink);background:white}
+#records #lookup::-webkit-search-cancel-button {display:none}
+#records #lookup::placeholder {color:#57647b;opacity:1}
+#records button,#records .btn {background:none;border:none;cursor:pointer;color:var(--ink);font:700 16px Barlow,Arial,sans-serif;min-height:44px}
+#records .btn,#records .outline {display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--signal);color:white;border-radius:7px;text-decoration:none;padding:12px 19px;line-height:1.25}
+#records #find span {font:22px/1 Arial}
+#records .btn:hover {background:#aa1521;color:white}
+#records #clear {font:24px/1 Arial;padding:0 6px}
+#records .quick {display:flex;gap:6px 15px;flex-wrap:wrap;margin:12px 0 0;font-size:15px}
+#records .quick a {padding:3px 0;font-weight:700}
+#records .layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,28%);gap:7%;padding-block:48px 80px}
+#records .content {min-width:0}
+#records .toc {position:sticky;top:110px;padding:26px 27px;background:var(--paper);border-radius:12px}
+#records .toc h2 {font-size:26px;margin-bottom:12px}
+#records .toc a {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;text-decoration:none;border-bottom:1px solid #dcdedc;min-height:46px;padding:10px 0;color:var(--ink);line-height:1.3}
+#records .toc a:last-child {border:0}
+#records .toc a:hover {text-decoration:underline}
+#records .toc a:after {content:'↓';color:var(--red);font:19px Arial}
+#records section {padding:40px 0 28px;border-bottom:1px solid var(--rule)}
+#records #directory {padding-top:0}
+#records .section-top,#records .verification {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#records #count {font-weight:600;color:var(--muted);font-size:16px;flex:none}
+#records .section-top+p {margin:12px 0 22px}
+#records #county-list {border-radius:10px;border:1px solid var(--rule)}
+#records #county-list:not(:has(details:not([hidden]))) {display:none}
+#records .county {margin:0;border:0;border-bottom:1px solid var(--rule);padding:0;border-radius:0;background:transparent}
+#records .county:has(~ details:not([hidden])) {border-bottom:1px solid var(--rule)}
+#records .county:not(:has(~ details:not([hidden]))) {border-bottom:none}
+#records .county summary {display:grid;grid-template-columns:1fr minmax(145px,33%) 12px;gap:12px;align-items:center;list-style:none;cursor:pointer;min-height:60px;padding:12px 22px;font:700 20px/1.3 Barlow,Arial,sans-serif;color:var(--ink);border-radius:8px}
+#records summary::-webkit-details-marker {display:none}
+#records .county summary:after {content:'';border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);width:8px;height:8px;margin-top:-4px}
+#records .county summary:hover,#records .county[open] summary {background:#f1f5fa}
+#records .county[open] summary:after {transform:rotate(-135deg);margin-top:4px}
+#records .method {display:flex;align-items:center;color:#344864;font-size:16px;font-weight:500;gap:9px}
+#records .method svg {width:17px;height:17px;color:#436488}
+#records .agency {padding:16px 22px 10px;font-size:17px}
+#records .agency h3 {font-size:20px;line-height:1.3}
+#records .district {margin:2px 0 8px;color:var(--muted);font-size:15px}
+#records .contacts,#records .official,#records .actions {display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+#records .contacts a {font-weight:700;margin-bottom:15px}
+#records .official {font-size:16px}
+#records .btn.navy {background:#153565}
+#records .btn.navy:hover {background:#0d1b3e;color:white}
+#records .verification {margin-top:14px;padding-top:4px;color:var(--muted);border-top:1px solid var(--rule)}
+#records .verification button {font:600 15px Barlow,Arial,sans-serif;color:#164575;text-decoration:underline;text-underline-offset:3px}
+#records .outline {background:white;color:var(--ink);border:1px solid #9da9bb}
+#records .outline:hover {background:#edf3fc}
+#records #expand {margin:14px 0 6px;width:100%;min-height:48px}
+#records .state,#records #empty {font-size:16px}
+#records #empty {font-weight:600}
+#records .steps {padding-left:25px;margin:20px 0 16px}
+#records .steps li {margin:14px 0;padding-left:8px}
+#records .steps li::marker {color:#b51b26;font-weight:700}
+#records .eyebrow {color:#b51b26;font-size:14px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:8px}
+#records figure {margin:24px 0;padding:24px;border:1px solid var(--rule);border-radius:12px;background:#f3f7fb}
+#records .flow {background:#11274c;color:white;border:0}
+#records .path {overflow-wrap:normal;display:flex;align-items:center;justify-content:center;gap:8px 14px;line-height:1.3;font-size:17px;font-weight:600;text-align:center}
+#records .path b {color:#ff9097;font-size:26px}
+#records .mock {background:white;color:#243657;padding:16px 20px;border-radius:8px;max-width:385px;margin:20px auto 0}
+#records .mock>span {display:block;font-size:15px;margin:8px 0}
+#records .mock div {display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #99a9be;padding-left:12px;font-size:16px;color:var(--muted)}
+#records .mock b {background:#275080;color:white;padding:7px 14px}
+#records figcaption {color:var(--muted);text-align:center;font-size:15px;margin-top:16px}
+#records .flow figcaption {color:#dce7f8}
+#records .sketch svg {display:block;width:100%}
+#records #letter {width:100%;display:block;font:400 17px/1.5 Barlow,Arial,sans-serif;color:var(--ink);border:1px solid #95a2b7;border-radius:8px;resize:vertical;min-height:230px;max-height:60vh;margin:22px 0 16px;padding:18px;background:#fbfcfe}
+#records dt {font-weight:700;color:var(--ink);margin-top:15px}
+#records .checks {list-style:none;margin:12px 0 24px}
+#records .checks label {display:flex;align-items:flex-start;gap:14px;padding:13px 0;cursor:pointer;border-bottom:1px solid var(--rule)}
+#records .checks input {flex:none;width:20px;height:20px;margin-top:5px;accent-color:var(--navy)}
+#records .credit {color:var(--muted);font-size:16px;margin-top:26px}
+.print-only {display:none}
+@media(max-width:960px) {
+ #records .wrap {width:93%}
+ #records .layout {gap:4%}
+ #records .hero-grid {gap:4%;padding-block:38px}
+ #records .finder {padding:22px}
+ #records .toc {padding:20px}
+ #records .quick {gap:3px 12px}
+ #records .agency {padding:15px}
+}
+@media(max-width:800px) {
+ #records .wrap {max-width:650px;width:90%}
+ #records .layout,#records .hero-grid {display:flex;flex-direction:column;align-items:stretch;gap:25px}
+ #records .layout {padding:24px 0 70px;gap:32px}
+ #records aside {order:-1}
+ #records .toc {position:static;display:flex;gap:0 18px;flex-wrap:wrap;padding:0;background:none;border-radius:0}
+ #records .toc h2,#records .toc a:not([href="#request"],[href="#checklist"],[href="#walkthrough"]) {display:none}
+ #records .toc a {font-size:15px;gap:5px;border:0;text-decoration:underline;color:#164575;min-height:40px;padding:6px 0}
+ #records .toc a:after {font-size:14px}
+ #records .hero-grid {padding:26px 0 28px}
+ #records .crumb {margin-bottom:14px;gap:7px;font-size:13px}
+ #records h1 {font-size:clamp(36px,9.4vw,52px)}
+ #records h1+p {font-size:17px;margin-top:12px}
+ #records .finder h2 {font-size:28px}
+ #records .finder h2 svg {width:24px;height:24px}
+ #records .finder p {font-size:15px;margin-top:10px}
+ #records .searchbox {margin-top:15px;padding:4px 4px 4px 10px;gap:4px}
+ #records .searchbox #find {padding-inline:14px}
+ #records #lookup {font-size:16px}
+ #records .county summary {padding:13px 16px;font-size:18px;min-height:58px;grid-template-columns:1fr 130px 10px}
+ #records .method {font-size:15px;gap:6px}
+ #records figure {padding:16px}
+ #records .path {font-size:15px;gap:7px}
+ #records .sketch {padding:8px}
+ #records section {padding:30px 0 24px}
+ #records #count {font-size:14px}
+ #records {font-size:17px}
+}
+@media(max-width:460px) {
+ #records .layout {gap:20px;padding-top:14px}
+ #records .finder {padding:18px 16px}
+ #records .quick {font-size:14px;justify-content:space-between;gap:4px 9px}
+ #records .searchbox>svg,#records #find span {display:none}
+ #records .section-top h2 {font-size:30px}
+ #records .toc {gap:0 14px}
+ #records .toc a {font-size:14px}
+ #records .toc a:after {display:none}
+ #records .county summary {grid-template-columns:1fr 117px 10px;gap:6px;padding-inline:12px}
+ #records .method {font-size:14px}
+ #records .method svg {width:15px;height:15px}
+ #records .path {display:grid;grid-template-columns:auto auto auto auto auto;gap:5px}
+ #records .verification {gap:5px;line-height:1.3}
+ #records .agency {padding-inline:12px}
+ #records .agency small {font-size:13px}
+ #records .contacts {gap:0 12px}
+ #records .mock {padding:14px}
+ #records .sketch text {font-size:21px}
+ #records .checks label {gap:10px}
+}
+@media(max-width:365px) {
+ #records .path {display:flex;flex-direction:column;gap:2px}
+ #records .path b {transform:rotate(90deg);line-height:.8}
+}
+@media(max-height:615px) {#records .toc {position:static}}
+@media print {
+ @page {size:auto;margin:16mm}
+ html,body.records-page {padding:0!important;margin:0!important;background:white!important}
+ body.records-page>:not(#records),#records>:not(.layout),#records aside,#records section:not(#checklist),#records .actions {display:none!important}
+ #records .layout,#records #checklist,#records .checks {display:block;margin:0;padding:0;width:100%;max-width:none;border:0}
+ #records {font:12pt/1.45 Arial,sans-serif;color:#111}
+ #records #checklist h2 {font:700 23pt/1.2 Arial,sans-serif}
+ #records .checks label {padding:10pt 0;break-inside:avoid}
+ #records .checks input {width:14pt;height:14pt;margin-top:2pt}
+ #records .print-only {display:block;font-size:10pt;margin-top:20pt}
+}
